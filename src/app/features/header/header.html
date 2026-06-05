@@ -1,0 +1,42 @@
+<header class="header">
+  <div class="container">
+    <div class="logo">
+      <a href="/">
+        <span class="logo-text">Extra<span>Eternos</span></span>
+      </a>
+    </div>
+
+    <div class="search-bar" [class.active]="isMenuOpen()">
+      <div class="search-input-wrapper">
+        <input type="text" placeholder="Buscar productos..." aria-label="Buscar">
+        <button type="button" class="search-btn">
+          <span class="icon">🔍</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-actions">
+      @if (authService.isAdmin()) {
+        <a routerLink="/admin/pedidos" class="action-btn admin-btn" aria-label="Gestión de Pedidos">
+          <span class="icon">📋</span>
+          <span class="label">Pedidos</span>
+        </a>
+        <a routerLink="/admin/oportunidades" class="action-btn admin-btn" aria-label="Gestión de Oportunidades">
+          <span class="icon">💼</span>
+          <span class="label">B2B</span>
+        </a>
+      }
+      <button class="action-btn user-btn" aria-label="Usuario" (click)="authService.toggleAdmin()">
+        <span class="icon">👤</span>
+        <span class="label">{{ authService.isAdmin() ? 'Admin' : 'Mi Cuenta' }}</span>
+      </button>
+      <button class="action-btn cart-btn" aria-label="Carrito">
+        <span class="icon">🛒</span>
+        <span class="badge">0</span>
+      </button>
+      <button class="hamburger-btn" (click)="toggleMenu()" aria-label="Menú">
+        <span class="hamburger-icon"></span>
+      </button>
+    </nav>
+  </div>
+</header>

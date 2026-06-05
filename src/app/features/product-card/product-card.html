@@ -1,0 +1,19 @@
+<div class="product-card">
+  <div class="service-visual-header" (click)="goToQuote($event)">
+    <span class="service-bg-text">{{ product.name.charAt(0) }}</span>
+    <div class="service-title-container">
+      <h4>{{ product.name }}</h4>
+    </div>
+  </div>
+  
+  <div class="content">
+    <span class="category">{{ product.category }}</span>
+    <p class="description">{{ product.description }}</p>
+    <div class="footer">
+      <span *ngIf="product.price" class="price">{{ product.price | currency:'USD':'symbol':'1.0-0' }}</span>
+      <button class="consult-btn" (click)="goToQuote($event)">
+        Cotizar
+      </button>
+    </div>
+  </div>
+</div>

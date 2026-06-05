@@ -1,0 +1,78 @@
+<div class="quote-container">
+  <div class="quote-card">
+    <div class="header">
+      <button class="back-btn" routerLink="/">← Volver</button>
+      <h2>Solicitar Cotización</h2>
+      <p>Completa el formulario para recibir un presupuesto personalizado.</p>
+    </div>
+
+    <div *ngIf="success" class="success-alert">
+      ¡Tu solicitud de cotización ha sido enviada con éxito! Pronto nos pondremos en contacto contigo.
+      <button (click)="success = false">Nueva Cotización</button>
+    </div>
+
+    <form [formGroup]="quoteForm" (ngSubmit)="onSubmit()" *ngIf="!success">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="tipoPrenda">Tipo de Prenda</label>
+          <select id="tipoPrenda" formControlName="tipoPrenda">
+            <option value="" disabled selected>Selecciona una opción</option>
+            <option value="Polerón">Polerón</option>
+            <option value="Polera">Polera</option>
+            <option value="Pantalón">Pantalón</option>
+            <option value="Vestido">Vestido</option>
+            <option value="Falda">Falda</option>
+            <option value="Camisa / Blusa">Camisa / Blusa</option>
+            <option value="Chaqueta">Chaqueta</option>
+            <option value="Otro">Otro</option>
+          </select>
+          <small class="error" *ngIf="submitted && quoteForm.get('tipoPrenda')?.errors?.['required']">
+            El tipo de prenda es requerido.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="cantidad">Cantidad</label>
+          <input type="number" id="cantidad" formControlName="cantidad">
+          <small class="error" *ngIf="submitted && quoteForm.get('cantidad')?.errors?.['required']">
+            La cantidad es requerida.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="tipoPersonalizacion">Tipo de Servicio</label>
+          <select id="tipoPersonalizacion" formControlName="tipoPersonalizacion">
+            <option value="" disabled selected>Selecciona un servicio</option>
+            <option value="Estampado Personalizado">Estampado Personalizado</option>
+            <option value="Bordado Computarizado">Bordado Computarizado</option>
+            <option value="Ajuste y Entalle">Ajuste y Entalle</option>
+            <option value="Reparación General">Reparación General</option>
+            <option value="Confección a Medida">Confección a Medida</option>
+            <option value="Dobladillos y Ruedos">Dobladillos y Ruedos</option>
+          </select>
+          <small class="error" *ngIf="submitted && quoteForm.get('tipoPersonalizacion')?.errors?.['required']">
+            El tipo de servicio es requerido.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="imagenReferencia">URL de Imagen de Referencia (Opcional)</label>
+          <input type="text" id="imagenReferencia" formControlName="imagenReferencia" placeholder="https://ejemplo.com/imagen.png">
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="descripcion">Descripción Detallada</label>
+        <textarea id="descripcion" formControlName="descripcion" rows="4" placeholder="Describe los detalles de tu requerimiento..."></textarea>
+        <small class="error" *ngIf="submitted && quoteForm.get('descripcion')?.errors?.['required']">
+          La descripción es requerida.
+        </small>
+        <small class="error" *ngIf="submitted && quoteForm.get('descripcion')?.errors?.['minlength']">
+          La descripción debe tener al menos 10 caracteres.
+        </small>
+      </div>
+
+      <button type="submit" class="submit-btn">Enviar Solicitud</button>
+    </form>
+  </div>
+</div>

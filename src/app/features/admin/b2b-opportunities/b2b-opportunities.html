@@ -1,0 +1,56 @@
+<div class="admin-container">
+  <div class="header-flex">
+    <h1>Oportunidades B2B</h1>
+    <button class="add-btn">+ Nueva Oportunidad</button>
+  </div>
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">Total Pipeline</span>
+      <span class="stat-value">$27,500</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Cerradas este mes</span>
+      <span class="stat-value">1</span>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="opportunities-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Empresa</th>
+          <th>Contacto</th>
+          <th>Valor Est.</th>
+          <th>Etapa</th>
+          <th>Últ. Contacto</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let opp of opportunities()">
+          <td>{{ opp.id }}</td>
+          <td><strong>{{ opp.companyName }}</strong></td>
+          <td>{{ opp.contactPerson }}</td>
+          <td>{{ opp.estimatedValue | currency:'USD' }}</td>
+          <td>
+            <span class="stage-badge" [class]="opp.stage">
+              {{ getStageLabel(opp.stage) }}
+            </span>
+          </td>
+          <td>{{ opp.lastContact }}</td>
+          <td>
+            <select [value]="opp.stage" (change)="updateStage(opp.id, $any($event.target).value)">
+              <option value="discovery">Descubrimiento</option>
+              <option value="proposal">Propuesta</option>
+              <option value="negotiation">Negociación</option>
+              <option value="closed-won">Cerrada Ganada</option>
+              <option value="closed-lost">Cerrada Perdida</option>
+            </select>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

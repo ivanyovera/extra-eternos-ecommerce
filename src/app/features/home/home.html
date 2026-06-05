@@ -1,0 +1,12 @@
+<app-hero-carousel></app-hero-carousel>
+
+<section class="featured-section">
+  <div class="container">
+    <div id="servicios" class="products-grid">
+      <app-product-card 
+        *ngFor="let product of featuredProducts" 
+        [product]="product">
+      </app-product-card>
+    </div>
+  </div>
+</section>

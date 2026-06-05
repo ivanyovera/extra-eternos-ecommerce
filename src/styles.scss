@@ -1,0 +1,39 @@
+/* You can add global styles to this file, and also import other style files */
+
+:root {
+  /* Color Palette */
+  --primary-color: #5FA8D3;        /* Azul claro  */
+  --secondary-color: #4A6FA5;      /* Azul  elegante */
+  --accent-color: #E6B98A;         /* Beige cálido */
+  --background-cream: #FCFBF9;     /* Fondo casi blanco cálido */
+  --light-cream: #F4F2EE;          /* Gris crema suave */
+  --text-dark: #2A2A2A;            /* Negro suavizado */
+  --text-medium: #6B6B6B;          /* Gris más claro */ 
+  --border-light: #E6E6E6;         /* Bordes más sutiles */
+  --success-color: #7FB069;        /* Verde suave */
+  --warning-color: #D08C60;        /* Naranja tierra claro */
+
+  /* Semantic Aliases */
+  --bg-color: var(--background-cream);
+  --text-color: var(--text-dark);
+  
+  --header-bg: var(--background-cream);
+  --header-text: var(--text-dark);
+  --header-accent: var(--primary-color);
+  
+  --search-bg: var(--light-cream);
+  --search-border: var(--border-light);
+  
+  --badge-bg: var(--secondary-color);
+  --badge-text: #ffffff;
+  
+  --transition: all 0.3s ease;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}

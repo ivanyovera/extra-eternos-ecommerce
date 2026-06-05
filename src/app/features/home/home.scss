@@ -1,0 +1,53 @@
+.featured-section {
+  padding: 5rem 0;
+  background-color: var(--bg-color);
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+
+    h2 {
+      font-size: 2.5rem;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+      position: relative;
+      display: inline-block;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 3px;
+        background-color: var(--primary-color);
+      }
+    }
+
+    p {
+      color: var(--text-medium);
+      font-size: 1.1rem;
+    }
+  }
+
+  .products-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem;
+    justify-content: center;
+    align-items: stretch;
+
+    app-product-card {
+      flex: 0 1 320px;
+      display: block;
+      min-width: 280px;
+    }
+  }
+}
