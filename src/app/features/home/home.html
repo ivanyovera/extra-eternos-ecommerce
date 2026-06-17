@@ -1,12 +1,33 @@
-<app-hero-carousel></app-hero-carousel>
+<app-hero-carousel (actionClick)="handleCarouselAction($event)"></app-hero-carousel>
 
 <section class="featured-section">
-  <div class="container">
-    <div id="servicios" class="products-grid">
-      <app-product-card 
-        *ngFor="let product of featuredProducts" 
-        [product]="product">
-      </app-product-card>
+  <div class="container carousel-section">
+    <div class="carousel-nav-container">
+      <button class="nav-btn prev" (click)="prevPage()" aria-label="Previous page">
+        <span class="icon">←</span>
+      </button>
+
+      <div id="servicios" class="products-grid-container">
+        <div class="products-grid" *ngFor="let page of productPages; let i = index" [class.active]="i === currentPage">
+          <app-product-card 
+            *ngFor="let product of page" 
+            [product]="product">
+          </app-product-card>
+        </div>
+      </div>
+
+      <button class="nav-btn next" (click)="nextPage()" aria-label="Next page">
+        <span class="icon">→</span>
+      </button>
+    </div>
+
+    <div class="indicators">
+      <span 
+        *ngFor="let page of productPages; let i = index" 
+        class="dot" 
+        [class.active]="i === currentPage"
+        (click)="goToPage(i)">
+      </span>
     </div>
   </div>
 </section>

@@ -1,78 +1,115 @@
-<div class="quote-container">
-  <div class="quote-card">
-    <div class="header">
-      <button class="back-btn" routerLink="/">← Volver</button>
-      <h2>Solicitar Cotización</h2>
-      <p>Completa el formulario para recibir un presupuesto personalizado.</p>
+<section class="quote-section">
+  <div class="container">
+    <div class="quote-header">
+      <h2>Solicitud de Cotización</h2>
+      <p>Revisa tu selección de servicios y productos, y déjanos tus datos para enviarte una propuesta personalizada.</p>
     </div>
 
-    <div *ngIf="success" class="success-alert">
-      ¡Tu solicitud de cotización ha sido enviada con éxito! Pronto nos pondremos en contacto contigo.
-      <button (click)="success = false">Nueva Cotización</button>
+    <div class="quote-grid" *ngIf="!success; else successTemplate">
+      <!-- Resumen del Carrito -->
+      <div class="cart-summary">
+        <h3>Tu Selección</h3>
+        
+        <div class="cart-items" *ngIf="cartService.items().length > 0; else emptyCart">
+          <div class="cart-item" *ngFor="let item of cartService.items()">
+            <div class="item-info">
+              <span class="item-category">{{ item.category }}</span>
+              <h4>{{ item.name }}</h4>
+              <div class="item-variants" *ngIf="item.selectedSize || item.selectedColor">
+                <span *ngIf="item.selectedSize">Talla: <strong>{{ item.selectedSize }}</strong></span>
+                <span *ngIf="item.selectedColor">Color: <strong>{{ item.selectedColor }}</strong></span>
+              </div>
+              <span class="item-price" *ngIf="item.price">
+                {{ item.price | currency:'CLP':'CLP ':'1.0-0' }} c/u
+              </span>
+            </div>
+            <div class="item-actions">
+              <div class="quantity-control">
+                <button (click)="updateQuantity(item.cartItemId, item.quantity - 1)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="updateQuantity(item.cartItemId, item.quantity + 1)">+</button>
+              </div>
+              <div class="action-buttons">
+                <button class="edit-btn" (click)="editItem(item)" title="Editar">
+                  ✏️
+                </button>
+                <button class="remove-btn" (click)="removeItem(item.cartItemId)" title="Eliminar">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="cart-footer">
+            <div class="footer-stats">
+              <p><span>Artículos:</span> <span>{{ cartService.count() }}</span></p>
+              <p class="total-estimated" *ngIf="cartService.totalAmount() > 0">
+                <span>Monto estimado:</span> 
+                <span class="amount">{{ cartService.totalAmount() | currency:'CLP':'CLP ':'1.0-0' }}</span>
+              </p>
+            </div>
+            <button type="button" class="add-more-btn" routerLink="/">+ Agregar más productos</button>
+          </div>
+        </div>
+
+        <ng-template #emptyCart>
+          <div class="empty-message">
+            <p>Tu lista está vacía.</p>
+            <button class="browse-btn" routerLink="/">Ver Catálogo</button>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Formulario de Contacto -->
+      <div class="form-container">
+        <h3>Datos de Contacto</h3>
+        <form [formGroup]="quoteForm" (ngSubmit)="onSubmit()">
+          <div class="form-group">
+            <label for="nombre">Nombre Completo</label>
+            <input type="text" id="nombre" formControlName="nombre" placeholder="Ej. Juan Pérez">
+            <div *ngIf="submitted && quoteForm.get('nombre')?.errors" class="error">
+              El nombre es obligatorio.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo Electrónico</label>
+            <input type="email" id="email" formControlName="email" placeholder="juan@ejemplo.com">
+            <div *ngIf="submitted && quoteForm.get('email')?.errors" class="error">
+              Ingresa un correo electrónico válido.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="telefono">Teléfono / WhatsApp</label>
+            <input type="tel" id="telefono" formControlName="telefono" placeholder="+51 999 999 999">
+            <div *ngIf="submitted && quoteForm.get('telefono')?.errors" class="error">
+              El teléfono es obligatorio.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="comentarios">Instrucciones Adicionales</label>
+            <textarea id="comentarios" formControlName="comentarios" rows="4" placeholder="Cuéntanos más detalles sobre tu pedido..."></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn" [disabled]="cartService.items().length === 0">
+            Enviar Solicitud de Cotización
+          </button>
+          <p *ngIf="submitted && cartService.items().length === 0" class="error">
+            Debes agregar al menos un artículo para cotizar.
+          </p>
+        </form>
+      </div>
     </div>
 
-    <form [formGroup]="quoteForm" (ngSubmit)="onSubmit()" *ngIf="!success">
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="tipoPrenda">Tipo de Prenda</label>
-          <select id="tipoPrenda" formControlName="tipoPrenda">
-            <option value="" disabled selected>Selecciona una opción</option>
-            <option value="Polerón">Polerón</option>
-            <option value="Polera">Polera</option>
-            <option value="Pantalón">Pantalón</option>
-            <option value="Vestido">Vestido</option>
-            <option value="Falda">Falda</option>
-            <option value="Camisa / Blusa">Camisa / Blusa</option>
-            <option value="Chaqueta">Chaqueta</option>
-            <option value="Otro">Otro</option>
-          </select>
-          <small class="error" *ngIf="submitted && quoteForm.get('tipoPrenda')?.errors?.['required']">
-            El tipo de prenda es requerido.
-          </small>
-        </div>
-
-        <div class="form-group">
-          <label for="cantidad">Cantidad</label>
-          <input type="number" id="cantidad" formControlName="cantidad">
-          <small class="error" *ngIf="submitted && quoteForm.get('cantidad')?.errors?.['required']">
-            La cantidad es requerida.
-          </small>
-        </div>
-
-        <div class="form-group">
-          <label for="tipoPersonalizacion">Tipo de Servicio</label>
-          <select id="tipoPersonalizacion" formControlName="tipoPersonalizacion">
-            <option value="" disabled selected>Selecciona un servicio</option>
-            <option value="Estampado Personalizado">Estampado Personalizado</option>
-            <option value="Bordado Computarizado">Bordado Computarizado</option>
-            <option value="Ajuste y Entalle">Ajuste y Entalle</option>
-            <option value="Reparación General">Reparación General</option>
-            <option value="Confección a Medida">Confección a Medida</option>
-            <option value="Dobladillos y Ruedos">Dobladillos y Ruedos</option>
-          </select>
-          <small class="error" *ngIf="submitted && quoteForm.get('tipoPersonalizacion')?.errors?.['required']">
-            El tipo de servicio es requerido.
-          </small>
-        </div>
-
-        <div class="form-group">
-          <label for="imagenReferencia">URL de Imagen de Referencia (Opcional)</label>
-          <input type="text" id="imagenReferencia" formControlName="imagenReferencia" placeholder="https://ejemplo.com/imagen.png">
-        </div>
+    <ng-template #successTemplate>
+      <div class="success-message">
+        <div class="success-icon">✅</div>
+        <h3>¡Solicitud Enviada con Éxito!</h3>
+        <p>Hemos recibido tus requerimientos. Un asesor de <strong>Extra Eternos</strong> se pondrá en contacto contigo a la brevedad.</p>
+        <button class="home-btn" routerLink="/">Volver al Inicio</button>
       </div>
-
-      <div class="form-group full-width">
-        <label for="descripcion">Descripción Detallada</label>
-        <textarea id="descripcion" formControlName="descripcion" rows="4" placeholder="Describe los detalles de tu requerimiento..."></textarea>
-        <small class="error" *ngIf="submitted && quoteForm.get('descripcion')?.errors?.['required']">
-          La descripción es requerida.
-        </small>
-        <small class="error" *ngIf="submitted && quoteForm.get('descripcion')?.errors?.['minlength']">
-          La descripción debe tener al menos 10 caracteres.
-        </small>
-      </div>
-
-      <button type="submit" class="submit-btn">Enviar Solicitud</button>
-    </form>
+    </ng-template>
   </div>
-</div>
+</section>

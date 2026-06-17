@@ -1,0 +1,91 @@
+<div class="product-detail-container" *ngIf="product()">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Inicio</a> / <span>{{ product().category }}</span> / <span>{{ product().name }}</span>
+    </nav>
+
+    <div class="product-grid">
+      <!-- Imagen del producto -->
+      <div class="product-image">
+        <div class="image-wrapper">
+          <img [src]="product().image" [alt]="product().name">
+        </div>
+      </div>
+
+      <!-- Información y Selección -->
+      <div class="product-info">
+        <span class="category">{{ product().category }}</span>
+        <h1>{{ product().name }}</h1>
+        <p class="price">{{ product().price | currency:'CLP':'CLP ':'1.0-0' }}</p>
+        
+        <p class="description">{{ product().description }}</p>
+
+        <div class="selection-options">
+          <!-- Tallas -->
+          <div class="option-group">
+            <label>Selecciona Talla</label>
+            <div class="size-selector">
+              <button 
+                *ngFor="let size of sizes" 
+                [class.active]="selectedSize() === size"
+                (click)="selectSize(size)">
+                {{ size }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Colores -->
+          <div class="option-group">
+            <label>Selecciona Color</label>
+            <div class="color-selector">
+              <button 
+                *ngFor="let color of colors" 
+                [class.active]="selectedColor() === color"
+                [style.background-color]="color === 'Negro' ? '#1a1a1a' : (color === 'Blanco' ? '#fff' : (color === 'Gris' ? '#888' : '#0047ab'))"
+                [title]="color"
+                (click)="selectColor(color)">
+              </button>
+            </div>
+            <span class="selected-value">Color seleccionado: <strong>{{ selectedColor() }}</strong></span>
+          </div>
+
+          <!-- Cantidad -->
+          <div class="option-group">
+            <label>Cantidad</label>
+            <div class="quantity-control">
+              <button (click)="updateQuantity(-1)">-</button>
+              <input type="number" [value]="quantity()" readonly>
+              <button (click)="updateQuantity(1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-actions">
+          <button class="add-btn" (click)="addToCart()">
+            {{ editCartItemId() ? 'Actualizar Cotización' : 'Añadir a mi lista de cotización' }}
+          </button>
+          <button class="back-btn" routerLink="/">
+            Seguir explorando
+          </button>
+        </div>
+
+        <div class="product-features">
+          <div class="feature">
+            <span class="icon">🧶</span>
+            <div>
+              <strong>Calidad Premium</strong>
+              <p>Algodón 100% peruano de alta densidad.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <span class="icon">⚡</span>
+            <div>
+              <strong>Producción Rápida</strong>
+              <p>Envío de propuesta en menos de 24h.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

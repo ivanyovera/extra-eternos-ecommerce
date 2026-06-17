@@ -1,18 +1,9 @@
 <header class="header">
   <div class="container">
     <div class="logo">
-      <a href="/">
+      <a routerLink="/">
         <span class="logo-text">Extra<span>Eternos</span></span>
       </a>
-    </div>
-
-    <div class="search-bar" [class.active]="isMenuOpen()">
-      <div class="search-input-wrapper">
-        <input type="text" placeholder="Buscar productos..." aria-label="Buscar">
-        <button type="button" class="search-btn">
-          <span class="icon">🔍</span>
-        </button>
-      </div>
     </div>
 
     <nav class="nav-actions">
@@ -26,14 +17,41 @@
           <span class="label">B2B</span>
         </a>
       }
-      <button class="action-btn user-btn" aria-label="Usuario" (click)="authService.toggleAdmin()">
+
+      @if (authService.isClient()) {
+        <a routerLink="/mis-cotizaciones" class="action-btn client-btn" aria-label="Mis Cotizaciones">
+          <span class="icon">📑</span>
+          <span class="label">Mis Cotizaciones</span>
+        </a>
+      }
+
+      @if (authService.isGuest()) {
+        <a routerLink="/login" class="action-btn auth-btn">
+          <span class="icon">🔑</span>
+          <span class="label">Iniciar Sesión</span>
+        </a>
+        <a routerLink="/login" class="action-btn auth-btn">
+          <span class="icon">📝</span>
+          <span class="label">Registrarse</span>
+        </a>
+      }
+
+      <button class="action-btn user-btn" aria-label="Usuario" (click)="authService.cycleRole()">
         <span class="icon">👤</span>
-        <span class="label">{{ authService.isAdmin() ? 'Admin' : 'Mi Cuenta' }}</span>
+        <span class="label">
+          @if (authService.isAdmin()) { Admin }
+          @else if (authService.isClient()) { Cliente }
+          @else { Invitado }
+        </span>
       </button>
-      <button class="action-btn cart-btn" aria-label="Carrito">
+
+      <a routerLink="/cotizar" class="action-btn cart-btn" aria-label="Carrito">
         <span class="icon">🛒</span>
-        <span class="badge">0</span>
-      </button>
+        <span class="badge" *ngIf="cartService.count() > 0">{{ cartService.count() }}</span>
+        <span class="cart-total" *ngIf="cartService.totalAmount() > 0">
+          {{ cartService.totalAmount() | currency:'CLP':'CLP ':'1.0-0' }}
+        </span>
+      </a>
       <button class="hamburger-btn" (click)="toggleMenu()" aria-label="Menú">
         <span class="hamburger-icon"></span>
       </button>

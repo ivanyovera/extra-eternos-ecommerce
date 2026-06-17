@@ -1,0 +1,76 @@
+<div class="service-detail-container" *ngIf="service()">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Inicio</a> / <span>{{ service().category }}</span> / <span>{{ service().name }}</span>
+    </nav>
+
+    <div class="service-grid">
+      <div class="info-side">
+        <span class="badge">Solicitud de Servicio</span>
+        <h1>{{ service().name }}</h1>
+        <p class="intro">Por favor, detalla los requerimientos para tu prenda. Esta información nos permitirá brindarte una cotización exacta.</p>
+        
+        <div class="service-preview-card">
+          <img [src]="service().image" [alt]="service().name">
+          <div class="overlay">
+            <span class="icon">✂️</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-side">
+        <form [formGroup]="serviceForm" (ngSubmit)="addToCart()">
+          <div class="form-card">
+            <h3>Detalles del Trabajo</h3>
+            
+            <div class="form-group">
+              <label for="tipoPrenda">¿Qué tipo de prenda es?</label>
+              <select id="tipoPrenda" formControlName="tipoPrenda">
+                <option value="">Selecciona una opción...</option>
+                <option value="Camisa/Blusa">Camisa / Blusa</option>
+                <option value="Pantalon/Jeans">Pantalón / Jeans</option>
+                <option value="Chaqueta/Saco">Chaqueta / Saco</option>
+                <option value="Vestido">Vestido</option>
+                <option value="Polo/T-shirt">Polo / T-shirt</option>
+                <option value="Otro">Otro (especificar en descripción)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cantidad">Cantidad de prendas</label>
+              <div class="quantity-input">
+                <input type="number" id="cantidad" formControlName="cantidad">
+                <span class="unit">unid.</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="descripcion">Descripción del requerimiento</label>
+              <textarea 
+                id="descripcion" 
+                formControlName="descripcion" 
+                rows="4" 
+                placeholder="Ej: Necesito entallar los costados y subir la basta 2cm...">
+              </textarea>
+              <small>Sé lo más específico posible con las medidas o el tipo de arreglo.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="instrucciones">Instrucciones especiales (Opcional)</label>
+              <input type="text" id="instrucciones" formControlName="instrucciones" placeholder="Ej: Usar hilo color contraste, entrega urgente...">
+            </div>
+
+            <div class="actions">
+              <button type="submit" class="submit-btn" [disabled]="serviceForm.invalid">
+                {{ editCartItemId() ? 'Actualizar Cotización' : 'Añadir a mi lista de cotización' }}
+              </button>
+              <button type="button" class="back-btn" routerLink="/">
+                {{ editCartItemId() ? 'Descartar Cambios' : 'Cancelar y volver' }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

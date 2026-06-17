@@ -3,9 +3,14 @@ import { Injectable, signal, computed } from '@angular/core';
 export interface OrderItem {
   name: string;
   quantity: number;
-  price: number;
+  price?: number;
+  type?: 'service' | 'product';
+  category?: string;
+  selectedSize?: string;
+  selectedColor?: string;
   description?: string;
   adminNotes?: string;
+  customDetails?: any;
 }
 
 export interface Order {
@@ -17,6 +22,7 @@ export interface Order {
   cost?: number;
   status: 'pending' | 'sent' | 'shipped' | 'delivered' | 'cancelled';
   items: OrderItem[];
+  comentariosAdicionales?: string;
 }
 
 @Injectable({
@@ -25,41 +31,102 @@ export interface Order {
 export class OrderService {
   private _orders = signal<Order[]>([
     { 
-      id: '101', 
+      id: 'COT-101', 
       customer: 'Juan Pérez', 
       email: 'juan@example.com',
-      date: '2026-06-01', 
-      total: 150.50, 
-      cost: 110.00,
+      date: '2026-06-01T10:30:00Z', 
+      total: 150500, 
       status: 'pending',
       items: [
         { 
-          name: 'Arreglo Eterno Pro', 
-          quantity: 1, 
-          price: 100.50,
-          description: 'Solicita flores rojas y blancas con una cinta dorada personalizada que diga "Feliz Aniversario".'
+          name: 'Camiseta de Algodón Premium', 
+          type: 'product',
+          category: 'Ropa',
+          quantity: 2, 
+          price: 25000,
+          selectedSize: 'L',
+          selectedColor: 'Negro',
+          description: 'Camiseta básica 100% algodón de alta calidad.'
         },
         { 
-          name: 'Caja de Rosas', 
-          quantity: 2, 
-          price: 25.00,
-          description: 'Rosas de tallo largo, frescas, en caja negra mate.'
+          name: 'Bordado Computarizado', 
+          type: 'service',
+          category: 'Servicios',
+          quantity: 1, 
+          description: 'Prenda: Chaqueta. Detalle: Logotipo de empresa en espalda.',
+          customDetails: { tipoPrenda: 'Chaqueta/Saco', descripcion: 'Logotipo de empresa en espalda' }
+        }
+      ],
+      comentariosAdicionales: 'Por favor contactar por la tarde.'
+    },
+    { 
+      id: 'COT-102', 
+      customer: 'Juan Pérez', 
+      email: 'juan@example.com',
+      date: '2026-05-30T15:45:00Z', 
+      total: 45900, 
+      status: 'sent',
+      items: [
+        { 
+          name: 'Jeans Corte Clásico', 
+          type: 'product',
+          category: 'Ropa',
+          quantity: 1, 
+          price: 45900,
+          selectedSize: 'M',
+          selectedColor: 'Azul',
+          description: 'Pantalones de mezclilla resistentes.',
+          adminNotes: 'Tenemos el stock listo para despacho inmediato.'
         }
       ]
     },
     { 
-      id: '102', 
-      customer: 'María García', 
-      email: 'maria@example.com',
-      date: '2026-05-30', 
-      total: 85.00, 
+      id: 'COT-204', 
+      customer: 'Juan Pérez', 
+      email: 'juan@example.com',
+      date: '2026-06-15T09:00:00Z', 
+      total: 125000, 
+      status: 'sent',
+      items: [
+        { 
+          name: 'Confección a Medida', 
+          type: 'service',
+          category: 'Creación',
+          quantity: 1, 
+          price: 85000,
+          description: 'Vestido de gala según diseño adjunto.',
+          adminNotes: 'El precio incluye la tela base. Si deseas seda natural, el costo subirá 20.000 CLP.',
+          customDetails: { tipoPrenda: 'Vestido', descripcion: 'Vestido de gala según diseño' }
+        },
+        { 
+          name: 'Ajuste y Entalle', 
+          type: 'service',
+          category: 'Arreglos',
+          quantity: 2, 
+          price: 20000,
+          description: 'Ajustar cintura de dos pantalones denim.',
+          adminNotes: 'Podemos tenerlos listos en 48 horas una vez recibamos las prendas.'
+        }
+      ],
+      comentariosAdicionales: 'Necesito que el vestido esté listo para el 30 de junio.'
+    },
+    { 
+      id: 'COT-305', 
+      customer: 'Juan Pérez', 
+      email: 'juan@example.com',
+      date: '2026-06-16T14:20:00Z', 
+      total: 35000, 
       status: 'shipped',
       items: [
         { 
-          name: 'Ramo de Girasoles', 
+          name: 'Sudadera con Capucha', 
+          type: 'product',
+          category: 'Ropa',
           quantity: 1, 
-          price: 85.00,
-          description: 'Girasoles grandes con follaje verde intenso, envuelto en papel craft.'
+          price: 35000,
+          selectedSize: 'XL',
+          selectedColor: 'Gris',
+          adminNotes: 'Tu pedido ya salió de bodega.'
         }
       ]
     },
@@ -98,6 +165,15 @@ export class OrderService {
   ]);
 
   orders = computed(() => this._orders());
+
+  createOrder(order: Omit<Order, 'id'>) {
+    const newOrder: Order = {
+      ...order,
+      id: `COT-${Math.floor(1000 + Math.random() * 9000)}`
+    };
+    this._orders.update(orders => [newOrder, ...orders]);
+    return newOrder;
+  }
 
   getOrderById(id: string) {
     return this._orders().find(o => o.id === id);

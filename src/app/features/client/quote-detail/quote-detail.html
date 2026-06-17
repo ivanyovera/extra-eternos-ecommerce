@@ -1,0 +1,120 @@
+<div class="detail-container">
+  @if (quote(); as q) {
+    <div class="breadcrumb">
+      <a routerLink="/mis-cotizaciones">← Volver a mis cotizaciones</a>
+    </div>
+
+    <div class="detail-header">
+      <div class="title-wrapper">
+        <h1>Cotización #{{ q.id }}</h1>
+        <span class="status-badge" [attr.data-status]="q.status">
+          {{ getStatusLabel(q.status) }}
+        </span>
+      </div>
+      <p class="date">Solicitada el {{ q.date | date:'longDate' }}</p>
+    </div>
+
+    <div class="detail-grid">
+      <div class="main-content">
+        <section class="items-section">
+          <h2>Tu Selección Enviada</h2>
+          <div class="items-list">
+            @for (item of q.items; track item.name) {
+              <div class="item-card">
+                <div class="item-info">
+                  <span class="item-category" *ngIf="item.category">{{ item.category }}</span>
+                  <h3>{{ item.name }}</h3>
+                  
+                  <!-- Variantes (como en el carrito) -->
+                  <div class="item-variants" *ngIf="item.selectedSize || item.selectedColor">
+                    <span *ngIf="item.selectedSize">Talla: <strong>{{ item.selectedSize }}</strong></span>
+                    <span *ngIf="item.selectedColor">Color: <strong>{{ item.selectedColor }}</strong></span>
+                  </div>
+
+                  <!-- Detalle de servicio o producto -->
+                  <div class="item-description">
+                    <p>{{ item.description }}</p>
+                  </div>
+
+                  <!-- Respuesta del Admin (solo si ya fue procesada) -->
+                  @if (item.adminNotes && q.status !== 'pending') {
+                    <div class="admin-notes">
+                      <strong>Respuesta del diseñador:</strong>
+                      <p>{{ item.adminNotes }}</p>
+                    </div>
+                  }
+                </div>
+                
+                <div class="item-meta">
+                  <span class="qty">Cant: {{ item.quantity }}</span>
+                  <!-- Precio unitario (formal vs referencial) -->
+                  <span class="price" *ngIf="item.price && item.price > 0">
+                    {{ item.price | currency:'CLP':'CLP ':'1.0-0' }} c/u
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        @if (q.comentariosAdicionales) {
+          <section class="user-comments">
+            <h2>Tus Instrucciones</h2>
+            <div class="comments-card">
+              <p>{{ q.comentariosAdicionales }}</p>
+            </div>
+          </section>
+        }
+      </div>
+
+      <aside class="summary-sidebar">
+        <div class="summary-card">
+          <h2>Resumen de Solicitud</h2>
+          <div class="summary-stats">
+            <div class="stat-row">
+              <span>Artículos Totales</span>
+              <span>{{ q.items.length }}</span>
+            </div>
+            
+            <div class="stat-row total-estimated" [class.final]="q.status !== 'pending'">
+              <span>{{ q.status === 'pending' ? 'Monto estimado:' : 'Precio Final Propuesto:' }}</span> 
+              <span class="amount">{{ q.total | currency:'CLP':'CLP ':'1.0-0' }}</span>
+            </div>
+          </div>
+          
+          <div class="status-info">
+            @if (q.status === 'pending') {
+              <div class="info-box">
+                <span class="icon">⏳</span>
+                <p><strong>Estado: En revisión.</strong> Nuestros expertos están evaluando tu solicitud. Te enviaremos una notificación con la propuesta formal.</p>
+              </div>
+            } @else if (q.status === 'sent') {
+              <div class="info-box success">
+                <span class="icon">✨</span>
+                <p><strong>¡Propuesta Lista!</strong> Revisa los precios finales y comentarios técnicos del diseñador arriba.</p>
+              </div>
+            } @else if (q.status === 'shipped') {
+              <div class="info-box info">
+                <span class="icon">🧵</span>
+                <p><strong>En Proceso.</strong> Tu pedido está siendo confeccionado o ya se encuentra en etapa de logística.</p>
+              </div>
+            }
+          </div>
+          
+          <div class="action-buttons">
+            <button class="action-btn primary" *ngIf="q.status === 'sent'">Aceptar Propuesta y Pagar</button>
+            <button class="action-btn secondary">Descargar PDF</button>
+            <a routerLink="/" class="action-btn outline">Volver al Catálogo</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <div class="error-state">
+      <div class="icon">⚠️</div>
+      <h3>Cotización no encontrada</h3>
+      <p>No pudimos localizar la información de esta solicitud.</p>
+      <a routerLink="/mis-cotizaciones" class="cta-btn">Ir al historial</a>
+    </div>
+  }
+</div>

@@ -1,0 +1,196 @@
+.service-detail-container {
+  padding: 4rem 0;
+  background-color: #fcfcfc;
+  min-height: calc(100vh - 80px);
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .breadcrumb {
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: #888;
+    a { text-decoration: none; color: var(--primary-color); }
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 4rem;
+    align-items: start;
+
+    @media (max-width: 850px) {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  .info-side {
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #fff5f5;
+      color: var(--primary-color);
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: var(--text-dark);
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+    }
+
+    .intro {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: var(--text-medium);
+      margin-bottom: 2.5rem;
+    }
+
+    .service-preview-card {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+
+      img {
+        width: 100%;
+        display: block;
+      }
+
+      .overlay {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+      }
+    }
+  }
+
+  .form-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.04);
+    border: 1px solid #f0f0f0;
+
+    h3 {
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      color: var(--text-dark);
+      border-bottom: 2px solid #f8f8f8;
+      padding-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.6rem;
+        color: var(--text-dark);
+      }
+
+      select, input, textarea {
+        width: 100%;
+        padding: 0.9rem;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+
+        &:focus {
+          outline: none;
+          border-color: var(--primary-color);
+          box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.05);
+        }
+      }
+
+      small {
+        color: #999;
+        font-size: 0.8rem;
+        margin-top: 0.4rem;
+        display: block;
+      }
+
+      .quantity-input {
+        display: flex;
+        align-items: center;
+        max-width: 150px;
+
+        input {
+          border-radius: 8px 0 0 8px;
+          text-align: center;
+        }
+
+        .unit {
+          background: #f8f9fa;
+          padding: 0.9rem;
+          border: 1px solid #ddd;
+          border-left: none;
+          border-radius: 0 8px 8px 0;
+          font-weight: 600;
+          color: #666;
+        }
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 2rem;
+
+      .submit-btn {
+        padding: 1.1rem;
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+
+        &:hover:not(:disabled) {
+          background: var(--secondary-color);
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(231, 76, 60, 0.2);
+        }
+
+        &:disabled {
+          background: #eee;
+          cursor: not-allowed;
+        }
+      }
+
+      .back-btn {
+        background: none;
+        border: 1px solid #ddd;
+        padding: 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #777;
+        &:hover { background: #f9f9f9; }
+      }
+    }
+  }
+}

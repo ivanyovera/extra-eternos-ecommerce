@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 interface CarouselSlide {
@@ -6,6 +6,7 @@ interface CarouselSlide {
   title: string;
   subtitle: string;
   buttonText: string;
+  action: 'services' | 'catalog';
 }
 
 @Component({
@@ -21,15 +22,19 @@ export class HeroCarouselComponent {
       image: 'https://images.unsplash.com/photo-1520004434532-668416a08753?auto=format&fit=crop&q=80&w=1920',
       title: 'Costura Profesional a tu Medida',
       subtitle: 'Transformamos tus prendas favoritas para que te queden perfectas.',
-      buttonText: 'Nuestros Servicios'
+      buttonText: 'Nuestros Servicios',
+      action: 'services'
     },
     {
       image: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=1920',
-      title: 'Expertos en Arreglos y Confección',
+      title: 'Conoce Nuestros Productos',
       subtitle: 'Desde ajustes básicos hasta creaciones exclusivas desde cero.',
-      buttonText: 'Ver Catálogo'
+      buttonText: 'Ver Catálogo',
+      action: 'catalog'
     }
   ];
+
+  @Output() actionClick = new EventEmitter<'services' | 'catalog'>();
 
   currentIndex = 0;
 
@@ -45,10 +50,7 @@ export class HeroCarouselComponent {
     this.currentIndex = index;
   }
 
-  scrollToServices() {
-    const element = document.getElementById('servicios');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+  handleAction(action: 'services' | 'catalog') {
+    this.actionClick.emit(action);
   }
 }

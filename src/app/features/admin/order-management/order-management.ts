@@ -21,9 +21,9 @@ export class OrderManagement {
 
   getStatusLabel(status: Order['status']): string {
     switch (status) {
-      case 'pending': return 'Pendiente';
+      case 'pending': return 'Por Revisar';
       case 'sent': return 'Cotización Enviada';
-      case 'shipped': return 'Enviado (Logística)';
+      case 'shipped': return 'En Proceso / Logística';
       case 'delivered': return 'Entregado';
       case 'cancelled': return 'Cancelado';
       default: return status;

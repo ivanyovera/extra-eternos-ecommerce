@@ -1,7 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { CartService } from '../../core/services/cart.service';
+import { AuthService } from '../../core/services/auth.service';
+import { OrderService } from '../../core/services/order.service';
 
 @Component({
   selector: 'app-quote',
@@ -11,61 +14,88 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
   styleUrls: ['./quote.scss']
 })
 export class QuoteComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  public cartService = inject(CartService);
+  private authService = inject(AuthService);
+  private orderService = inject(OrderService);
+
   quoteForm: FormGroup;
   submitted = false;
   success = false;
 
-  constructor(
-    private fb: FormBuilder,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.quoteForm = this.fb.group({
-      tipoPrenda: ['', Validators.required],
-      cantidad: [1, [Validators.required, Validators.min(1)]],
-      tipoPersonalizacion: ['', Validators.required],
-      descripcion: ['', [Validators.required, Validators.minLength(10)]],
-      imagenReferencia: ['']
+      nombre: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      telefono: ['', Validators.required],
+      comentarios: ['', [Validators.minLength(5)]]
     });
   }
 
   ngOnInit() {
+    // Si ya está logueado, podemos precargar datos
+    if (this.authService.isClient()) {
+      this.quoteForm.patchValue({
+        nombre: 'Usuario Demo',
+        email: 'cliente@ejemplo.com',
+        telefono: '+56 9 1234 5678'
+      });
+    }
+
     this.route.queryParams.subscribe(params => {
       if (params['servicio']) {
-        this.quoteForm.patchValue({
-          tipoPersonalizacion: params['servicio']
-        });
+        // Lógica anterior si aplica
       }
+    });
+  }
+
+  removeItem(cartItemId: string) {
+    this.cartService.removeItem(cartItemId);
+  }
+
+  updateQuantity(cartItemId: string, quantity: number) {
+    this.cartService.updateQuantity(cartItemId, quantity);
+  }
+
+  editItem(item: any) {
+    const route = item.type === 'product' ? '/producto' : '/servicio';
+    this.router.navigate([route, item.id], { 
+      queryParams: { 
+        edit: item.cartItemId,
+        ...(item.type === 'service' ? { servicio: item.name } : {})
+      } 
     });
   }
 
   onSubmit() {
     this.submitted = true;
-    if (this.quoteForm.valid) {
+
+    // Si no está logueado, redirigir a login
+    if (this.authService.isGuest()) {
+      this.router.navigate(['/login'], { 
+        queryParams: { returnUrl: this.router.url } 
+      });
+      return;
+    }
+
+    if (this.quoteForm.valid && this.cartService.items().length > 0) {
       const formValue = this.quoteForm.value;
       
-      // Estructura según lo solicitado
-      const quoteRequest = {
-        fechaSolicitud: new Date().toISOString(),
-        detallesRequerimiento: {
-          tipoPrenda: formValue.tipoPrenda,
-          cantidad: formValue.cantidad,
-          tipoPersonalizacion: formValue.tipoPersonalizacion,
-          descripcion: formValue.descripcion,
-          imagenReferencia: formValue.imagenReferencia || 'no-image.png'
-        },
-        estado: 'pendiente',
-        respuestaAdmin: {
-          precioPropuesto: null,
-          fechaEstimadaEntrega: null,
-          comentarios: null
-        }
-      };
-
-      console.log('Cotización enviada:', quoteRequest);
-      this.success = true;
-      this.quoteForm.reset({
-        cantidad: 1
+      this.orderService.createOrder({
+        customer: formValue.nombre,
+        email: formValue.email,
+        date: new Date().toISOString(),
+        total: this.cartService.totalAmount(),
+        status: 'pending',
+        items: [...this.cartService.items()],
+        comentariosAdicionales: formValue.comentarios
       });
+
+      this.success = true;
+      this.cartService.clearCart();
+      this.quoteForm.reset();
       this.submitted = false;
     }
   }

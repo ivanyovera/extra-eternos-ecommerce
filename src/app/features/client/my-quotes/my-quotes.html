@@ -1,0 +1,45 @@
+<div class="my-quotes-container">
+  <div class="header-section">
+    <h1>Mis Cotizaciones</h1>
+    <p>Consulta el estado de tus solicitudes y gestiona tus pedidos.</p>
+  </div>
+
+  <div class="quotes-grid">
+    @for (quote of myQuotes(); track quote.id) {
+      <div class="quote-card" [class]="quote.status">
+        <div class="quote-header">
+          <span class="quote-id">#{{ quote.id }}</span>
+          <span class="quote-date">{{ quote.date }}</span>
+          <span class="status-badge" [attr.data-status]="quote.status">
+            {{ getStatusLabel(quote.status) }}
+          </span>
+        </div>
+        
+        <div class="quote-body">
+          <div class="items-summary">
+            @for (item of quote.items; track item.name) {
+              <div class="item-row">
+                <span class="item-name">{{ item.name }}</span>
+                <span class="item-qty">x{{ item.quantity }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="quote-footer">
+          <div class="total-section">
+            <span class="label">Total estimado:</span>
+            <span class="amount">{{ quote.total | currency:'USD' }}</span>
+          </div>
+          <a [routerLink]="['/mis-cotizaciones', quote.id]" class="view-details-btn">Ver Detalles</a>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <span class="icon">📑</span>
+        <p>Aún no tienes cotizaciones registradas.</p>
+        <a routerLink="/cotizar" class="cta-btn">Solicitar Cotización</a>
+      </div>
+    }
+  </div>
+</div>

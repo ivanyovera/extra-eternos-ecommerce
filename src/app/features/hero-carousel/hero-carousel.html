@@ -4,7 +4,7 @@
       <div class="slide-content">
         <h1>{{ slide.title }}</h1>
         <p>{{ slide.subtitle }}</p>
-        <button class="cta-button" (click)="scrollToServices()">{{ slide.buttonText }}</button>
+        <button class="cta-button" (click)="handleAction(slide.action)">{{ slide.buttonText }}</button>
       </div>    </div>
   </div>
 

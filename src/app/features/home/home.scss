@@ -6,43 +6,81 @@
     max-width: 1400px;
     margin: 0 auto;
     padding: 0 2rem;
+
+    &.carousel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
   }
 
-  .section-header {
-    text-align: center;
-    margin-bottom: 4rem;
+  .carousel-nav-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 1rem;
+    position: relative;
+  }
 
-    h2 {
-      font-size: 2.5rem;
-      color: var(--text-dark);
-      margin-bottom: 1rem;
-      position: relative;
-      display: inline-block;
+  .nav-btn {
+    flex-shrink: 0;
+    background: white;
+    border: 1px solid var(--border-color, #eee);
+    color: var(--text-dark);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    z-index: 10;
 
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: -10px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 60px;
-        height: 3px;
-        background-color: var(--primary-color);
-      }
+    &:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
 
-    p {
-      color: var(--text-medium);
-      font-size: 1.1rem;
+    .icon {
+      font-size: 1.2rem;
+      font-weight: bold;
     }
+
+    @media (max-width: 768px) {
+      width: 40px;
+      height: 40px;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      
+      &.prev { left: -10px; }
+      &.next { right: -10px; }
+    }
+  }
+
+  .products-grid-container {
+    flex-grow: 1;
+    overflow: hidden;
+    position: relative;
+    min-height: 400px;
   }
 
   .products-grid {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     gap: 2.5rem;
     justify-content: center;
     align-items: stretch;
+    animation: fadeIn 0.5s ease-out;
+
+    &.active {
+      display: flex;
+    }
 
     app-product-card {
       flex: 0 1 320px;
@@ -50,4 +88,30 @@
       min-width: 280px;
     }
   }
+
+  .indicators {
+    display: flex;
+    gap: 0.75rem;
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: var(--transition);
+
+      &.active {
+        background: var(--primary-color);
+        width: 30px;
+        border-radius: 10px;
+      }
+    }
+  }
 }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+

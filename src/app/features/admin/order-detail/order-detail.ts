@@ -39,7 +39,7 @@ export class OrderDetail implements OnInit {
   recalculateTotal() {
     const o = this.order();
     if (o) {
-      const newTotal = o.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
+      const newTotal = o.items.reduce((acc, item) => acc + (item.quantity * (item.price || 0)), 0);
       this.order.update(current => current ? { ...current, total: newTotal } : null);
     }
   }
@@ -70,9 +70,9 @@ export class OrderDetail implements OnInit {
 
   getStatusLabel(status: Order['status']): string {
     switch (status) {
-      case 'pending': return 'Pendiente';
-      case 'sent': return 'Enviado al Cliente';
-      case 'shipped': return 'Enviado (Logística)';
+      case 'pending': return 'Por Revisar';
+      case 'sent': return 'Cotización Enviada';
+      case 'shipped': return 'En Proceso / Logística';
       case 'delivered': return 'Entregado';
       case 'cancelled': return 'Cancelado';
       default: return status;

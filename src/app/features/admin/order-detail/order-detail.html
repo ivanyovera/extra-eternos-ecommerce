@@ -16,7 +16,7 @@
           <div class="info-grid">
             <p><strong>Nombre:</strong> {{ o.customer }}</p>
             <p><strong>Email:</strong> {{ o.email }}</p>
-            <p><strong>Fecha de Pedido:</strong> {{ o.date }}</p>
+            <p><strong>Fecha de Pedido:</strong> {{ o.date | date:'short' }}</p>
             <p><strong>Estado Actual:</strong> 
               <span class="status-badge" [class]="o.status">
                 {{ getStatusLabel(o.status) }}
@@ -32,30 +32,36 @@
               <tr>
                 <th>Producto</th>
                 <th>Cantidad</th>
-                <th>Precio Unit. ($)</th>
+                <th>Precio Unit. (CLP)</th>
                 <th>Descripción</th>
                 <th>Subtotal</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let item of o.items" [class.selected-row]="selectedItem() === item">
-                <td>{{ item.name }}</td>
+                <td>
+                  <span class="item-cat" *ngIf="item.category">{{ item.category }}</span>
+                  <div class="item-name">{{ item.name }}</div>
+                  <div class="item-variants" *ngIf="item.selectedSize || item.selectedColor">
+                    {{ item.selectedSize }} / {{ item.selectedColor }}
+                  </div>
+                </td>
                 <td>{{ item.quantity }}</td>
                 <td>
-                  <input type="number" class="inline-edit" [(ngModel)]="item.price" (ngModelChange)="recalculateTotal()" step="0.01">
+                  <input type="number" class="inline-edit" [(ngModel)]="item.price" (ngModelChange)="recalculateTotal()" placeholder="0">
                 </td>
                 <td>
                   <button class="desc-btn" (click)="showDescription(item)">
                     📄 {{ item.adminNotes ? '📝 Editar Notas' : 'Ver Notas' }}
                   </button>
                 </td>
-                <td>{{ (item.quantity * item.price) | currency:'USD' }}</td>
+                <td>{{ (item.quantity * (item.price || 0)) | currency:'CLP':'CLP ':'1.0-0' }}</td>
               </tr>
             </tbody>
             <tfoot>
               <tr>
                 <td colspan="4" class="text-right"><strong>Total Cotizado:</strong></td>
-                <td><strong>{{ o.total | currency:'USD' }}</strong></td>
+                <td><strong>{{ o.total | currency:'CLP':'CLP ':'1.0-0' }}</strong></td>
               </tr>
             </tfoot>
           </table>
@@ -72,6 +78,9 @@
               <div class="customer-req">
                 <label>Requerimientos del Cliente:</label>
                 <p class="description-text">{{ item.description || 'Sin especificaciones adicionales.' }}</p>
+                <div class="custom-details" *ngIf="item.customDetails">
+                  <pre>{{ item.customDetails | json }}</pre>
+                </div>
               </div>
               
               <div class="admin-feedback">
@@ -104,8 +113,8 @@
           </div>
 
           <div class="input-group">
-            <label for="cost">Costo Interno ($)</label>
-            <input type="number" id="cost" [(ngModel)]="o.cost" placeholder="0.00">
+            <label for="cost">Costo Interno (CLP)</label>
+            <input type="number" id="cost" [(ngModel)]="o.cost" placeholder="0">
           </div>
 
           @if (o.cost) {
@@ -113,13 +122,13 @@
               <div class="profit-row">
                 <span>Margen Estimado:</span>
                 <span class="value" [class.negative]="(o.total - o.cost) < 0">
-                  {{ (o.total - o.cost) | currency:'USD' }}
+                  {{ (o.total - o.cost) | currency:'CLP':'CLP ':'1.0-0' }}
                 </span>
               </div>
               <div class="profit-row">
                 <span>Rentabilidad:</span>
                 <span class="value">
-                  {{ ((o.total - o.cost) / o.total * 100) | number:'1.0-2' }}%
+                  {{ (o.total > 0 ? ((o.total - o.cost) / o.total * 100) : 0) | number:'1.0-2' }}%
                 </span>
               </div>
             </div>

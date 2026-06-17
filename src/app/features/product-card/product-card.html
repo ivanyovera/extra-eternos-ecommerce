@@ -1,5 +1,5 @@
 <div class="product-card">
-  <div class="service-visual-header" (click)="goToQuote($event)">
+  <div class="service-visual-header" (click)="handleMainAction($event)">
     <span class="service-bg-text">{{ product.name.charAt(0) }}</span>
     <div class="service-title-container">
       <h4>{{ product.name }}</h4>
@@ -10,10 +10,25 @@
     <span class="category">{{ product.category }}</span>
     <p class="description">{{ product.description }}</p>
     <div class="footer">
-      <span *ngIf="product.price" class="price">{{ product.price | currency:'USD':'symbol':'1.0-0' }}</span>
-      <button class="consult-btn" (click)="goToQuote($event)">
-        Cotizar
-      </button>
+      <div class="product-selection-preview" *ngIf="product.type === 'product'">
+        <span class="preview-badge">{{ defaultSize }}</span>
+        <span class="preview-color" [style.background-color]="defaultColor === 'Negro' ? '#1a1a1a' : '#fff'" [title]="defaultColor"></span>
+      </div>
+      <span *ngIf="product.type === 'product' && product.price" class="price">
+        {{ product.price | currency:'CLP':'CLP ':'1.0-0' }}
+      </span>
+      <div class="actions">
+        <button *ngIf="product.type === 'product'" class="add-cart-btn" (click)="addToCart($event)">
+          <span class="icon">+</span> Añadir
+        </button>
+        <button class="consult-btn" (click)="handleMainAction($event)">
+          {{ product.type === 'product' ? 'Ver detalles' : 'Cotizar ahora' }}
+        </button>
+      </div>
     </div>
+  </div>
+
+  <div class="added-notification" *ngIf="showAddedMessage()">
+    Agregado a tu lista
   </div>
 </div>
