@@ -15,6 +15,10 @@ export class AuthService {
     this.userRole.set(role);
   }
 
+  logout() {
+    this.userRole.set('guest');
+  }
+
   // Helper to rotate through roles for testing
   cycleRole() {
     const roles: UserRole[] = ['guest', 'client', 'admin'];

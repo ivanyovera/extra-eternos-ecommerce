@@ -1,60 +1,65 @@
 <header class="header">
   <div class="container">
     <div class="logo">
-      <a routerLink="/">
+      <a routerLink="/" (click)="isMenuOpen.set(false)">
         <span class="logo-text">Extra<span>Eternos</span></span>
       </a>
     </div>
 
-    <nav class="nav-actions">
-      @if (authService.isAdmin()) {
-        <a routerLink="/admin/pedidos" class="action-btn admin-btn" aria-label="Gestión de Pedidos">
-          <span class="icon">📋</span>
-          <span class="label">Pedidos</span>
-        </a>
-        <a routerLink="/admin/oportunidades" class="action-btn admin-btn" aria-label="Gestión de Oportunidades">
-          <span class="icon">💼</span>
-          <span class="label">B2B</span>
-        </a>
-      }
+    <!-- Acciones móviles (siempre visibles) -->
+    <div class="mobile-only-actions">
+      <a routerLink="/cotizar" class="action-btn cart-btn" aria-label="Carrito" (click)="isMenuOpen.set(false)">
+        <span class="icon">🛒</span>
+        <span class="badge" *ngIf="cartService.count() > 0">{{ cartService.count() }}</span>
+      </a>
+      <button class="hamburger-btn" [class.active]="isMenuOpen()" (click)="toggleMenu()" aria-label="Menú">
+        <span class="hamburger-icon"></span>
+      </button>
+    </div>
 
+    <!-- Menú Principal / Lateral en Móvil -->
+    <nav class="nav-actions" [class.active]="isMenuOpen()">
       @if (authService.isClient()) {
-        <a routerLink="/mis-cotizaciones" class="action-btn client-btn" aria-label="Mis Cotizaciones">
+        <a routerLink="/mis-cotizaciones" class="action-btn client-btn" (click)="isMenuOpen.set(false)">
           <span class="icon">📑</span>
           <span class="label">Mis Cotizaciones</span>
         </a>
       }
 
       @if (authService.isGuest()) {
-        <a routerLink="/login" class="action-btn auth-btn">
+        <a routerLink="/login" class="action-btn auth-btn" (click)="isMenuOpen.set(false)">
           <span class="icon">🔑</span>
           <span class="label">Iniciar Sesión</span>
         </a>
-        <a routerLink="/login" class="action-btn auth-btn">
+        <a routerLink="/register" class="action-btn auth-btn" (click)="isMenuOpen.set(false)">
           <span class="icon">📝</span>
           <span class="label">Registrarse</span>
         </a>
       }
 
-      <button class="action-btn user-btn" aria-label="Usuario" (click)="authService.cycleRole()">
+      @if (!authService.isGuest()) {
+        <button class="action-btn logout-btn" (click)="logout()">
+          <span class="icon">🚪</span>
+          <span class="label">Cerrar Sesión</span>
+        </button>
+      }
+
+      <button class="action-btn user-btn" (click)="authService.cycleRole(); isMenuOpen.set(false)">
         <span class="icon">👤</span>
         <span class="label">
-          @if (authService.isAdmin()) { Admin }
-          @else if (authService.isClient()) { Cliente }
+          @if (authService.isClient()) { Cliente }
           @else { Invitado }
         </span>
       </button>
 
-      <a routerLink="/cotizar" class="action-btn cart-btn" aria-label="Carrito">
+      <!-- El carrito en desktop está dentro de nav-actions, en móvil se oculta de aquí -->
+      <a routerLink="/cotizar" class="action-btn cart-btn desktop-only" aria-label="Carrito" (click)="isMenuOpen.set(false)">
         <span class="icon">🛒</span>
         <span class="badge" *ngIf="cartService.count() > 0">{{ cartService.count() }}</span>
         <span class="cart-total" *ngIf="cartService.totalAmount() > 0">
           {{ cartService.totalAmount() | currency:'CLP':'CLP ':'1.0-0' }}
         </span>
       </a>
-      <button class="hamburger-btn" (click)="toggleMenu()" aria-label="Menú">
-        <span class="hamburger-icon"></span>
-      </button>
     </nav>
   </div>
 </header>

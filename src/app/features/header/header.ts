@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 
@@ -14,9 +14,16 @@ import { CartService } from '../../core/services/cart.service';
 export class Header {
   authService = inject(AuthService);
   cartService = inject(CartService);
+  private router = inject(Router);
   isMenuOpen = signal(false);
 
   toggleMenu() {
     this.isMenuOpen.update(open => !open);
+  }
+
+  logout() {
+    this.authService.logout();
+    this.isMenuOpen.set(false);
+    this.router.navigate(['/']);
   }
 }
